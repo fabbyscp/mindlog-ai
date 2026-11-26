@@ -1,0 +1,15 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: mindlog_db
+    environment:
+      POSTGRES_USER: mindlog
+      POSTGRES_PASSWORD: mindlog_password
+      POSTGRES_DB: mindlog
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

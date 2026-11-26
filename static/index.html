@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindLog AI — Diário Inteligente</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #a78bfa;
+      --success: #34d399;
+      --error: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .docs-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+    }
+
+    .docs-link:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.65rem;
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-ask {
+      background: var(--accent);
+    }
+
+    .btn-ask:hover {
+      background: #8b5cf6;
+    }
+
+    .btn-delete {
+      width: auto;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: 6px;
+    }
+
+    .btn-delete:hover {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .status {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      min-height: 1.2rem;
+    }
+
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--error); }
+
+    .answer-box {
+      margin-top: 1rem;
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 0.9rem;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .answer-box p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .sources {
+      margin-top: 0.75rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .source-item {
+      margin-top: 0.35rem;
+      padding-left: 0.5rem;
+      border-left: 2px solid var(--border);
+    }
+
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .entry-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+    }
+
+    .entry-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .entry-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .mood-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>MindLog AI</h1>
+        <p>Diário emocional com busca semântica (RAG + pgvector)</p>
+      </div>
+      <a class="docs-link" href="/docs" target="_blank">API Docs (Swagger)</a>
+    </header>
+
+    <div class="grid">
+      <!-- Novo Registro -->
+      <section class="card">
+        <h2>Novo Relato</h2>
+        <form id="entryForm">
+          <label for="content">Como foi seu dia ou o que você observou?</label>
+          <textarea id="content" rows="4" placeholder="Ex.: Caminhei 20 minutos ao ar livre depois do almoço e minha ansiedade diminuiu bastante." required></textarea>
+
+          <label for="mood">Humor predominante</label>
+          <select id="mood">
+            <option value="calma">Calma</option>
+            <option value="focada">Focada</option>
+            <option value="grata">Grata</option>
+            <option value="ansiosa">Ansiosa</option>
+            <option value="cansada">Cansada</option>
+            <option value="neutra">Neutra</option>
+          </select>
+
+          <button type="submit" id="saveBtn">Salvar no Diário</button>
+          <div id="entryStatus" class="status"></div>
+        </form>
+      </section>
+
+      <!-- Perguntar ao Diário (RAG) -->
+      <section class="card">
+        <h2>Perguntar ao Diário (RAG)</h2>
+        <form id="askForm">
+          <label for="question">O que você quer descobrir nos seus registros?</label>
+          <textarea id="question" rows="4" placeholder="Ex.: O que atrapalhou meu sono ou o que me ajudou a melhorar o humor?" required></textarea>
+
+          <label for="limit">Quantidade de registros analisados</label>
+          <input type="number" id="limit" value="3" min="1" max="10" />
+
+          <button type="submit" id="askBtn" class="btn-ask">Analisar com IA</button>
+          <div id="askStatus" class="status"></div>
+        </form>
+
+        <div id="answerBox" class="answer-box">
+          <p id="answerText"></p>
+          <div id="sourcesList" class="sources"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Histórico -->
+    <section class="card">
+      <h2>Registros Recentes</h2>
+      <div id="entriesList" class="entries-list">
+        <p style="color: var(--muted); font-size: 0.9rem;">Carregando registros...</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const entryForm = document.getElementById("entryForm");
+    const askForm = document.getElementById("askForm");
+    const entriesList = document.getElementById("entriesList");
+
+    async function deleteEntry(id) {
+      try {
+        const res = await fetch(`/entries/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("Erro ao excluir registro.");
+        await loadEntries();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function loadEntries() {
+      try {
+        const res = await fetch("/entries");
+        const data = await res.json();
+
+        if (!data.length) {
+          entriesList.innerHTML = '<p style="color: var(--muted); font-size: 0.9rem;">Nenhum relato registrado ainda.</p>';
+          return;
+        }
+
+        entriesList.innerHTML = data.map(item => {
+          const date = new Date(item.created_at).toLocaleString("pt-BR");
+          return `
+            <div class="entry-item">
+              <div class="entry-meta">
+                <span class="mood-badge">${item.mood || "sem humor"}</span>
+                <div class="entry-actions">
+                  <span>${date}</span>
+                  <button type="button" class="btn-delete" onclick="deleteEntry(${item.id})">Excluir</button>
+                </div>
+              </div>
+              <div>${item.content}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        entriesList.innerHTML = '<p style="color: var(--error); font-size: 0.9rem;">Erro ao carregar registros.</p>';
+      }
+    }
+
+    entryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveBtn");
+      const status = document.getElementById("entryStatus");
+      const content = document.getElementById("content").value.trim();
+      const mood = document.getElementById("mood").value;
+
+      saveBtn.disabled = true;
+      status.className = "status";
+      status.textContent = "Gerando embedding e salvando...";
+
+      try {
+        const res = await fetch("/entries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content, mood })
+        });
+
+        if (!res.ok) throw new Error("Falha ao salvar relato.");
+
+        document.getElementById("content").value = "";
+        status.className = "status ok";
+        status.textContent = "Relato salvo com sucesso!";
+        await loadEntries();
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = err.message;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    askForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const askBtn = document.getElementById("askBtn");
+      const status = document.getElementById("askStatus");
+      const answerBox = document.getElementById("answerBox");
+      const answerText = document.getElementById("answerText");
+      const sourcesList = document.getElementById("sourcesList");
+
+      const question = document.getElementById("question").value.trim();
+      const limit = parseInt(document.getElementById("limit").value, 10) || 3;
+
+      askBtn.disabled = true;
+      answerBox.style.display = "none";
+      status.className = "status";
+      status.textContent = "Buscando contexto vetorial e gerando resposta...";
+
+      try {
+        const res = await fetch("/entries/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, limit })
+        });
+
+        if (!res.ok) throw new Error("Erro ao consultar o diário.");
+
+        const data = await res.json();
+        status.textContent = "";
+        answerText.textContent = data.answer;
+
+        if (data.sources && data.sources.length) {
+          sourcesList.innerHTML = "<strong>Fontes usadas:</strong>" + data.sources.map(s =>
+            `<div class="source-item">#${s.id} (${s.mood || "sem humor"}): "${s.content}"</div>`
+          ).join("");
+        } else {
+          sourcesList.innerHTML = "";
+        }
+
+        answerBox.style.display = "block";
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = err.message;
+      } finally {
+        askBtn.disabled = false;
+      }
+    });
+
+    loadEntries();
+  </script>
+</body>
+</html>
